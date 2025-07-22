@@ -128,3 +128,73 @@ Architecturally, it is a **modular monolith** — a single Spring Boot executabl
 | **Redis image** | `redis:7-alpine` | Cache/pub-sub container |
 | **Kafka image** | `bitnami/kafka:3.6` | Message broker container |
 | **ClickHouse image** | `clickhouse/clickhouse-server:24` | OLAP analytics container |
+| **Git** | 2.x | Version control |
+| **GitHub** | — | Source hosting, portfolio showcase |
+| **Maven `resources` plugin** | 3.3.x | Copies `frontend/dist/` → `target/classes/static/` at build time |
+| **Spring Boot Maven plugin** | 3.2.x | Repackages JAR into self-contained fat JAR (Boot-INF layout) |
+
+### 🏗️ Deployment Model
+
+| Mode | How | Result |
+|---|---|---|
+| **Local (default)** | `java -jar *.jar` | Single JAR — embedded Tomcat + H2 + React SPA. Zero external dependencies |
+| **Docker (production)** | `docker-compose up -d` + `--spring.profiles.active=docker` | Full infrastructure: PostgreSQL, Redis, Kafka, ClickHouse |
+
+---
+
+## ✨ Features
+
+| Feature | Description |
+|---|---|
+| 🔴 **Live Price Feed** | WebSocket ticks every 1s for 6 assets via 20-thread engine |
+| 📈 **Candlestick Chart** | HTML5 Canvas OHLC with 30-candle history, DPI-aware |
+| 🎯 **Prediction Engine** | UP/DOWN predictions with 30s → 5min durations, 1.85× payout |
+| 💰 **Wallet System** | Deposit, withdraw, full transaction ledger — DB-persisted |
+| ⚡ **Auto Settlement** | 50-thread engine resolves expired predictions within 1 second |
+| 🤖 **AI Co-Pilot** | Simulated sentiment gauge + technical signal cards |
+| 👥 **Copy Trading** | Mirror top trader predictions automatically |
+| 🏆 **Leaderboard** | Live-ranked hall of fame by profit |
+| 📊 **ClickHouse Analytics** | Volume, win-rate, and symbol distribution metrics panel |
+| 🔐 **Optimistic Locking** | `@Version` on Wallet — safe concurrent balance updates |
+
+---
+
+## 🗂️ Project Structure
+
+```
+forex-prediction-platform/
+├── frontend/                              # React + TypeScript + Vite SPA
+│   ├── src/
+│   │   ├── App.tsx                        # Main dashboard & state machine
+│   │   ├── index.css                      # Glassmorphic dark design system
+│   │   └── components/
+│   │       ├── CandlestickChart.tsx       # Canvas OHLC chart
+│   │       ├── BettingPanel.tsx           # Prediction placement UI
+│   │       ├── WalletCard.tsx             # Balance + ledger
+│   │       ├── Leaderboard.tsx            # Trophy rankings
+│   │       ├── CopyTrading.tsx            # Mirror expert predictions
+│   │       ├── AiAssistant.tsx            # AI signals panel
+│   │       └── ClickHouseAnalytics.tsx    # OLAP metrics dashboard
+│   ├── index.html                         # Entry point — BINGO Forex title
+│   ├── vite.config.ts
+│   └── package.json
+│
+├── src/main/java/com/forex/platform/
+│   ├── ForexPlatformApplication.java      # @SpringBootApplication + @EnableScheduling
+│   ├── config/WebSocketConfig.java        # /ws/prices route registration
+│   ├── domain/                            # JPA Entities
+│   │   ├── User.java
+│   │   ├── Wallet.java                    # @Version optimistic locking
+│   │   ├── Bet.java                       # Status: ACTIVE → WON/LOST
+│   │   └── Transaction.java              # Immutable audit ledger
+│   ├── user/                              # Auth: UserController, UserService, UserRepository
+│   ├── wallet/                            # WalletController, WalletService, Repositories
+│   ├── bet/                               # BetController, BetService, BetRepository
+│   ├── market/
+│   │   ├── PriceProcessingPool.java       # 20-thread Brownian price engine
+│   │   └── PriceWebSocketHandler.java     # CopyOnWriteArraySet session manager
+│   └── settlement/
+│       └── SettlementEngine.java          # 50-thread bet resolver
+│
+├── src/main/resources/
+│   ├── application.properties             # Local: H2 in-memory
