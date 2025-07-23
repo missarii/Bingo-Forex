@@ -198,3 +198,68 @@ forex-prediction-platform/
 │
 ├── src/main/resources/
 │   ├── application.properties             # Local: H2 in-memory
+│   └── application-docker.properties      # Docker: PostgreSQL
+│
+├── docker-compose.yml                     # PostgreSQL + Redis + Kafka + ClickHouse
+├── pom.xml                                # Maven build + Spring Boot 3.2.5
+├── .gitignore
+├── README.md
+├── UserManual.md
+└── TechStack.md
+```
+
+---
+
+## 🚀 Quick Start
+
+### Prerequisites
+
+| Tool | Minimum Version |
+|---|---|
+| Java (OpenJDK) | 21 |
+| Maven | 3.9 |
+| Node.js | 18 |
+| npm | 9 |
+| Docker + Compose | 24 (optional, for full infra) |
+
+### Local Run (zero dependencies)
+
+```bash
+# 1. Build the frontend
+cd frontend && npm install && npm run build && cd ..
+
+# 2. Package the monolith
+mvn clean package -DskipTests
+
+# 3. Run
+java -jar target/forex-prediction-platform-0.0.1-SNAPSHOT.jar
+```
+
+Open **http://localhost:8080/** — login, trade, explore.
+
+### Docker / Full Production Stack
+
+```bash
+# Start PostgreSQL, Redis, Kafka, ClickHouse
+docker-compose up -d
+
+# Run with docker profile
+java -jar target/forex-prediction-platform-0.0.1-SNAPSHOT.jar \
+  --spring.profiles.active=docker
+```
+
+---
+
+## 🔌 REST API
+
+| Method | Endpoint | Body | Description |
+|--------|----------|------|-------------|
+| `POST` | `/api/auth/login` | `{"username":"..."}` | Login / auto-register user |
+| `GET` | `/api/wallet/{userId}` | — | Get wallet balance |
+| `POST` | `/api/wallet/{userId}/deposit` | `{"amount":1000}` | Add mock credits |
+| `POST` | `/api/wallet/{userId}/withdraw` | `{"amount":500}` | Remove mock credits |
+| `GET` | `/api/wallet/{userId}/transactions` | — | Full transaction ledger |
+| `POST` | `/api/bets/place` | `{"userId":1,"symbol":"BTC/USD","direction":"UP","amount":100,"durationSeconds":30}` | Place prediction |
+| `GET` | `/api/bets/user/{userId}` | — | All user predictions |
+| `WS` | `ws://localhost:8080/ws/prices` | — | Live price stream (JSON ticks) |
+| `GET` | `/h2-console` | — | SQL browser (local profile only) |
