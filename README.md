@@ -263,3 +263,43 @@ java -jar target/forex-prediction-platform-0.0.1-SNAPSHOT.jar \
 | `GET` | `/api/bets/user/{userId}` | — | All user predictions |
 | `WS` | `ws://localhost:8080/ws/prices` | — | Live price stream (JSON ticks) |
 | `GET` | `/h2-console` | — | SQL browser (local profile only) |
+
+---
+
+## 🧵 Concurrency Deep-Dive
+
+```
+PriceProcessingPool ─── 20 threads ──▶ 6 symbols × 1s Brownian tick → WS broadcast
+SettlementEngine    ─── 50 threads ──▶ Expired bet scan → @Transactional resolution
+WalletService       ─── 3-retry loop ─▶ OptimisticLockingException back-off (100ms)
+WebSocket Registry  ─── CopyOnWriteArraySet ──▶ Thread-safe session broadcast
+Price Cache         ─── ConcurrentHashMap  ──▶ Wait-free reads from 20 threads
+```
+
+---
+
+## 📊 Infrastructure Diagram
+
+```
+┌─────────────────────────────────────────────────────────────────┐
+│                    BINGO Forex Monolith JAR                     │
+│  ┌──────────────────────────────────────────────────────────┐   │
+│  │  React SPA  (served from /static via Spring MVC)        │   │
+│  └─────────────────────────┬────────────────────────────────┘   │
+│                            │ HTTP + WS                          │
+│  ┌─────────────────────────▼────────────────────────────────┐   │
+│  │  Spring Boot 3 (Tomcat :8080)                           │   │
+│  │  ├── REST  /api/**              (UserController etc.)   │   │
+│  │  ├── WS    /ws/prices           (PriceWebSocketHandler) │   │
+│  │  ├── PriceProcessingPool        (20 threads)            │   │
+│  │  ├── SettlementEngine           (50 threads)            │   │
+│  │  └── Spring Data JPA + Hibernate                        │   │
+│  └────────────────┬──────────────────────────────┬──────────┘   │
+│                   │                              │               │
+│         ┌─────────▼──────┐            ┌──────────▼────────┐     │
+│         │ H2 (local)     │            │ PostgreSQL (docker)│     │
+│         └────────────────┘            └───────────────────┘     │
+└─────────────────────────────────────────────────────────────────┘
+         │               │                │              │
+   ┌─────▼────┐   ┌──────▼─────┐  ┌──────▼────┐  ┌─────▼──────┐
+   │  Redis 7 │   │  Kafka 3.6 │  │ClickHouse │  │ PostgreSQL │
