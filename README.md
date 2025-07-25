@@ -303,3 +303,19 @@ Price Cache         ─── ConcurrentHashMap  ──▶ Wait-free reads from 
          │               │                │              │
    ┌─────▼────┐   ┌──────▼─────┐  ┌──────▼────┐  ┌─────▼──────┐
    │  Redis 7 │   │  Kafka 3.6 │  │ClickHouse │  │ PostgreSQL │
+   │ (cache)  │   │ (events)   │  │  (OLAP)   │  │    16      │
+   └──────────┘   └────────────┘  └───────────┘  └────────────┘
+                   docker-compose.yml services
+```
+
+---
+
+## 📄 License
+
+MIT — free to use, fork, and showcase in your portfolio.
+
+---
+
+<div align="center">
+  Built with ❤️ using <strong>Java 21 · Spring Boot 3 · React 19 · TypeScript · WebSockets · PostgreSQL · Redis · Kafka · ClickHouse · Docker</strong>
+</div>
