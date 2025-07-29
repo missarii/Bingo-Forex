@@ -118,3 +118,53 @@
 | `Transaction` | Immutable audit ledger — append-only, never updated |
 
 ### Concurrency Architecture
+
+| Component | Threads | Pattern |
+|-----------|---------|---------|
+| **`PriceProcessingPool`** | **20 threads** | `Executors.newFixedThreadPool(20)` — 6 symbols × 1s ticks submitted as `Callable` tasks |
+| **`SettlementEngine`** | **50 threads** | `Executors.newFixedThreadPool(50)` — scanned each `@Scheduled(fixedDelay=1000)`, expired bets dispatched to worker pool |
+| **`@Scheduled`** | Spring `TaskScheduler` | Drives both the price generator and settlement scanner |
+| **`@EnableScheduling`** | — | Activated on `ForexPlatformApplication` |
+| **Optimistic Locking Retry** | 3 attempts | `ObjectOptimisticLockingFailureException` caught in `WalletService` with 100ms back-off |
+| **`CopyOnWriteArraySet`** | — | Thread-safe WebSocket session registry — safe concurrent add/remove/iterate |
+| **`ConcurrentHashMap`** | — | Live price cache in `PriceProcessingPool` — wait-free reads |
+| **`ThreadLocalRandom`** | — | Per-thread random for Brownian motion — no contention vs `Math.random()` |
+
+### Spring Profiles
+
+| Profile | Database | Purpose |
+|---------|----------|---------|
+| `local` (default) | H2 in-memory | Zero-dependency local development |
+| `docker` | PostgreSQL (container) | Full production infrastructure |
+
+### Validation & Error Handling
+
+| Feature | Implementation |
+|---------|---------------|
+| `@Valid` | Spring Validation on REST bodies |
+| `ResponseEntity<?>` | Typed HTTP responses with proper status codes |
+| Try-catch in services | Graceful error propagation to controllers |
+
+---
+
+## Infrastructure (Docker Profile)
+
+| Service | Image | Port | Role |
+|---------|-------|------|------|
+| **PostgreSQL** | `postgres:16-alpine` | 5432 | Primary relational database |
+| **Redis** | `redis:7-alpine` | 6379 | Session cache / pub-sub (future) |
+| **Kafka** | `bitnami/kafka:3.6` | 9092 | Event streaming (future settlement events) |
+| **ClickHouse** | `clickhouse/clickhouse-server:24` | 8123 | OLAP analytics queries (future) |
+
+---
+
+## Deployment
+
+### Local (Default)
+```bash
+mvn clean package -DskipTests
+java -jar target/forex-prediction-platform-0.0.1-SNAPSHOT.jar
+# → http://localhost:8080/
+```
+
+### Production (Docker)
