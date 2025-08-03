@@ -118,3 +118,63 @@ The **Betting Panel** on the right sidebar is your main trading interface.
 
 The **"Ongoing Positions"** panel (left side, below the chart) lists all your active predictions in real-time.
 
+Each position card shows:
+- **Direction badge** — UP (green) or DOWN (red)
+- **Asset symbol** — e.g. `BTC/USD`
+- **Entry price** — the price at the moment you placed the prediction
+- **Stake amount** — how much you wagered
+- **Progress bar** — fills left-to-right as time elapses
+- **Countdown timer** — seconds remaining (e.g. `28s`)
+
+When the countdown reaches **0**, the prediction is automatically sent to the Settlement Engine.
+
+---
+
+## 7. Settlement — Win & Loss Resolution
+
+The backend **Settlement Engine** (50 concurrent worker threads) scans for expired predictions every second. When your prediction expires:
+
+1. The **exit price** (current live market price) is captured.
+2. Your prediction direction is compared to the price movement:
+   - **UP prediction** → WIN if exit price > entry price
+   - **DOWN prediction** → WIN if exit price < entry price
+3. Results are written to the database and your wallet is updated.
+4. A **toast notification** pops up in the bottom-right:
+   - 🎉 **Green** for WIN — shows payout amount
+   - 📉 **Red** for LOSS — shows amount lost
+5. The settled trade appears in the **Settlement History** panel with full entry/exit price details.
+
+---
+
+## 8. Wallet Management
+
+The **Wallet Card** on the right sidebar shows your current balance and transaction history.
+
+### Adding Funds:
+1. Click **"Add Funds"**.
+2. Enter an amount (e.g. `2500`).
+3. Click **"Confirm"** — balance updates instantly, synced with the backend database.
+
+### Withdrawing:
+1. Click **"Withdraw"**.
+2. Enter an amount up to your current balance.
+3. Click **"Confirm"**.
+
+### Transaction History:
+Below the balance display is a scrollable **transaction ledger** showing all:
+- `DEPOSIT` — funds added
+- `WITHDRAW` — funds removed
+- `BET_STAKE` — prediction stake deducted
+- `BET_PAYOUT` — winning prediction payout credited
+
+---
+
+## 9. Copy Trading
+
+The **Copy Trading** panel (right sidebar) shows a list of top expert traders. When you copy a trader, your predictions are automatically **mirrored** whenever you place a trade.
+
+### How to Copy:
+1. Find a trader in the list (e.g. **AlphaWolf** — 64.2% win rate).
+2. Click the **"Copy"** button next to their name. It turns active (glowing).
+3. Now whenever you place a prediction, a duplicate prediction is placed on your behalf to mirror theirs.
+4. A notification confirms: *"Now auto-mirroring predictions from AlphaWolf!"*
