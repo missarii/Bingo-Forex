@@ -58,3 +58,63 @@ After login, the full trading dashboard loads with these main zones:
 ---
 
 ## 3. Reading the Live Ticker Bar
+
+The horizontal ticker bar directly below the header displays **6 live assets**:
+
+| Symbol | Type |
+|--------|------|
+| EUR/USD | Forex |
+| GBP/USD | Forex |
+| USD/JPY | Forex |
+| BTC/USD | Crypto |
+| ETH/USD | Crypto |
+| XAU/USD | Commodity (Gold) |
+
+- Prices **update every second** via WebSocket from the backend 20-thread Price Processing Pool.
+- A **green flash** means the price ticked up; a **red flash** means it ticked down.
+- **Click any symbol** to switch the main candlestick chart to that asset.
+- The **currently selected** symbol glows with a cyan border.
+
+---
+
+## 4. Reading the Candlestick Chart
+
+The chart is rendered on an **HTML5 Canvas** and displays OHLC (Open, High, Low, Close) candlesticks.
+
+- **Green candles** = price closed higher than it opened (bullish).
+- **Red candles** = price closed lower than it opened (bearish).
+- The chart builds history in real-time as new price ticks arrive.
+- A **current price label** floats on the right side of the chart in cyan.
+- Up to **30 candles** are shown at a time; older candles scroll off the left.
+
+---
+
+## 5. Placing a Prediction
+
+The **Betting Panel** on the right sidebar is your main trading interface.
+
+### Steps:
+1. **Select a Duration** — Choose how long your prediction will run:
+   - `30s` — 30 seconds
+   - `1m` — 1 minute
+   - `3m` — 3 minutes
+   - `5m` — 5 minutes
+2. **Set Stake Amount** — Use the preset buttons ($50, $100, $250, $500) or type a custom amount. Your current balance is shown — you cannot stake more than your balance.
+3. **Choose Direction:**
+   - Click the **green UP ↑ button** if you predict the price will be *higher* when the timer expires.
+   - Click the **red DOWN ↓ button** if you predict the price will be *lower*.
+
+### What happens after placing:
+- Your stake is immediately **deducted** from your wallet balance.
+- A **toast notification** appears confirming the prediction was placed.
+- The prediction appears in the **"Ongoing Positions"** panel with a live countdown timer.
+- If **Copy Trading** is active, mirrored predictions are placed automatically for copied traders.
+
+> **Payout:** Correct predictions pay **1.85× your stake**. A $100 stake returns $185.
+
+---
+
+## 6. Monitoring Active Positions
+
+The **"Ongoing Positions"** panel (left side, below the chart) lists all your active predictions in real-time.
+
