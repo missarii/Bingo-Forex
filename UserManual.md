@@ -178,3 +178,66 @@ The **Copy Trading** panel (right sidebar) shows a list of top expert traders. W
 2. Click the **"Copy"** button next to their name. It turns active (glowing).
 3. Now whenever you place a prediction, a duplicate prediction is placed on your behalf to mirror theirs.
 4. A notification confirms: *"Now auto-mirroring predictions from AlphaWolf!"*
+
+### How to Stop Copying:
+- Click the same button again — it de-activates and mirroring stops.
+
+> **Shown stats per trader:** Profit ($), Win Rate (%), number of copiers, and hot streak indicator 🔥.
+
+---
+
+## 10. AI Trading Co-Pilot
+
+The **AI Trading Co-Pilot** panel provides simulated market intelligence:
+
+- **Sentiment Gauge** — Visual dial showing overall market sentiment (Bullish / Neutral / Bearish)
+- **Signal Cards** — Per-asset signals with confidence percentages and reasoning (e.g. *"BTC bullish — RSI oversold at 28, MACD crossover detected"*)
+- **Refresh Button** — Generates new AI signals on demand
+
+> This is a simulated showcase feature demonstrating how AI signals would be displayed in a production trading platform.
+
+---
+
+## 11. Leaderboard
+
+The **Hall of Fame Leaderboard** ranks all traders by total profit.
+
+| Column | Description |
+|--------|-------------|
+| Rank | Trophy icon for top 3 (🥇🥈🥉), number for others |
+| Username | Trader identifier |
+| Total Profit | Cumulative winnings in $ |
+| Win Rate | Percentage of predictions won |
+| # Predictions | Total trades placed |
+
+The leaderboard is updated live as settlements are processed.
+
+---
+
+## 12. ClickHouse Analytics
+
+The **Deep Analytics** panel shows platform-wide statistics (simulated ClickHouse-style OLAP metrics):
+
+| Metric | Description |
+|--------|-------------|
+| Total Predictions | All predictions placed across all users |
+| Total Volume | Sum of all stakes in $ |
+| Average Win Rate | Platform-wide win percentage |
+| Active Users (24h) | Unique active users in last 24 hours |
+| Most Traded Symbol | Highest-volume asset |
+| Volume by Symbol | Bar chart breakdown per asset |
+
+---
+
+## 13. Logging Out
+
+Click the **logout icon** (arrow-out-of-box icon) in the top-right header next to your username.
+
+- Your session is cleared from the UI.
+- Your wallet balance and trade history remain safely stored in the database.
+- You will be returned to the **BINGO Forex** login screen.
+- Log back in with the same username to resume where you left off.
+
+---
+
+*© BINGO Forex — DeFi Prediction Market Simulation. For portfolio demonstration purposes only.*
