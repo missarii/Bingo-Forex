@@ -108,3 +108,38 @@ We will build a high-aesthetic, glassmorphic trading application.
 * **Copy Trading Deck**: Displays leading traders. Users can toggle "Copy Trade" to mirror their predictions in real-time.
 
 ---
+
+### 2. The Backend (Java 21 + Spring Boot 3)
+
+#### Core Engines
+
+1. **Price Processing Pool (`PriceProcessingPool`)**:
+   - Manages a thread pool of size 20 (`Executors.newFixedThreadPool(20)`).
+   - Generates realistic market ticks every second for assets: `EURUSD`, `GBPUSD`, `USDJPY`, `BTCUSD`, `ETHUSD`, `XAUUSD`.
+   - Broadcasts the generated rates over a Spring WebFlux or standard WebSocket broker.
+   - Saves historical rates to Redis / Memory.
+
+2. **Settlement Engine (`SettlementEngine`)**:
+   - A scheduled manager operating every 1 second.
+   - Spawns tasks to a pool of 50 thread workers (`SettlementWorkers`).
+   - Fetches bets that are expired but not yet resolved.
+   - Sells or rewards bet amounts by evaluating exit prices against entry prices.
+   - Modifies wallet balances under thread-safe locks (using Redis Redisson distributed locks or local `ReentrantLock` map).
+   - Publishes `BetWonEvent` or `BetLostEvent` to notify the user.
+
+3. **Analytics Engine (`AnalyticsService`)**:
+   - Compiles metrics using ClickHouse queries (or clean JPA criteria queries for SQLite/Postgres).
+   - Computes win rates, top traded assets, hourly volumes, and house revenue.
+
+---
+
+## Verification Plan
+
+### Automated Verification
+- **Unit & Integration Tests**: Test bet creation, price matching, and thread concurrency.
+- **Service Verification**: Check compile status using Maven (`mvn clean test`).
+
+### Manual Verification
+- **WebSocket Price Flow**: Run the backend and observe the frontend chart automatically updating in real-time using live WebSocket data.
+- **Bet Execution Flow**: Place a 30-second UP prediction on EUR/USD, wait for expiration, and verify that the balance adjusts and a glassmorphic win/loss banner triggers on the UI.
+- **Leaderboard updates**: Place large winning bets and verify that the Redis-backed leaderboard dynamically shifts.
